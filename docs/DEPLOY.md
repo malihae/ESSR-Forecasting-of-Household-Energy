@@ -17,6 +17,12 @@ uvicorn api.index:app --reload
 Open <http://localhost:8000>. The same process serves `public/` and `/api/*`.
 `pytest` should pass before you deploy.
 
+The interactive schema lives at `/api/docs` and is mounted only when
+`ESSR_API_DOCS=1` is set (for example
+`ESSR_API_DOCS=1 uvicorn api.index:app --reload`). Without the flag the app
+serves the endpoints the dashboard calls and answers 404 for `/api/docs` and
+`/api/openapi.json`, which is how it is deployed.
+
 To use the real dataset from scratch:
 
 ```bash

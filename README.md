@@ -118,6 +118,10 @@ reproducible. See [docs/METHODOLOGY.md](docs/METHODOLOGY.md) for the equations.
 | POST | `/api/whatif` | Monte Carlo scenario |
 | GET | `/api/export` | dashboard payload |
 
+The public deployment answers only these routes: the interactive schema at
+`/api/docs` and its OpenAPI file are mounted only when `ESSR_API_DOCS=1` is
+set, which is how you run it locally.
+
 ```bash
 curl -X POST http://localhost:8000/api/whatif \
   -H "Content-Type: application/json" \

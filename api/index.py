@@ -16,12 +16,16 @@ GET  /api/meta              dataset, split and quantile grid
 GET  /api/households        household ids for a run
 GET  /api/household/{id}    quantile forecasts and copula matrix
 POST /api/whatif            Monte Carlo scenario with PV/demand/gas scaling
-GET  /api/docs              interactive schema
+
+The interactive schema (``/api/docs``) and its OpenAPI file are switched off
+unless ``ESSR_API_DOCS=1`` is set, so the public deployment answers only the
+endpoints the dashboard calls.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import time
 from functools import lru_cache
 from pathlib import Path
@@ -39,6 +43,11 @@ ROOT = Path(__file__).resolve().parents[1]
 INFERENCE_PATH = ROOT / "data_export" / "inference.json"
 PUBLIC_DIR = ROOT / "public"
 
+def docs_enabled() -> bool:
+    """Interactive docs are a local convenience, not part of the public site."""
+    return os.environ.get("ESSR_API_DOCS", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
 app = FastAPI(
     title="Household energy self-sufficiency forecasting",
     version=VERSION,
@@ -46,9 +55,9 @@ app = FastAPI(
         "Probabilistic annual ESSR from Chronos quantile forecasts and a "
         "Gaussian-copula Monte Carlo."
     ),
-    docs_url="/api/docs",
+    docs_url="/api/docs" if docs_enabled() else None,
     redoc_url=None,
-    openapi_url="/api/openapi.json",
+    openapi_url="/api/openapi.json" if docs_enabled() else None,
 )
 
 
@@ -250,10 +259,9 @@ def export() -> FileResponse:
 
 @app.get("/api")
 def api_index() -> dict:
-    return {
+    body = {
         "service": "Household ESSR forecasting API",
         "version": VERSION,
-        "docs": "/api/docs",
         "endpoints": [
             "/api/health",
             "/api/meta",
@@ -263,6 +271,9 @@ def api_index() -> dict:
             "/api/export",
         ],
     }
+    if docs_enabled():
+        body["docs"] = "/api/docs"
+    return body
 
 
 if PUBLIC_DIR.exists():
