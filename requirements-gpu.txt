@@ -1,0 +1,7 @@
+# Optional: real Chronos inference and pooled fine-tuning.
+# Install on a GPU machine (Colab, Lambda, university cluster), not on Vercel.
+-r requirements-pipeline.txt
+torch>=2.0
+chronos-forecasting>=1.2
+gluonts>=0.14
+pyarrow>=14

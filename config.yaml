@@ -1,0 +1,47 @@
+# ---------------------------------------------------------------------------
+# Household ESSR forecasting: pipeline configuration
+# ---------------------------------------------------------------------------
+# Every path is resolved relative to the repository root, so `python -m
+# src.pipeline` works from any working directory.
+
+data_path: data/households.csv
+
+dataset:
+  name: Ausgrid Solar Home Electricity Data
+  short: Ausgrid, 39 homes
+  url: https://pierreh.eu/downloads/Ausgrid_solar_home_data.zip
+  licence: Creative Commons Attribution 3.0 Australia
+  real: true
+  note: >-
+    Public half-hourly gross solar generation and general consumption for 300
+    homes in the Ausgrid network, aggregated to monthly totals in MJ. Ausgrid
+    has no gas channel, so gas = 0 and ESSR reduces to PV / electricity. The
+    paper's HEMS data is private; this is the closest open substitute.
+
+# 24 training months + 12 test months. The public archive spans three years,
+# one year shorter than the paper's 27 + 12 window.
+train_months: 24
+horizon: 12
+seasonal_period: 12
+
+# Quantile grid used for both Chronos output and the inverse CDF.
+quantiles: [0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95]
+
+# Chronos
+chronos_model: amazon/chronos-t5-small
+num_samples: 100
+
+# Monte Carlo
+mc_scenarios: 5000
+api_max_scenarios: 20000
+seed: 42
+risk_threshold: 0.5
+
+# Unit conversions used when loading raw meter data
+mj_per_kwh: 3.6
+mj_per_m3_gas: 45.0
+
+# Outputs
+outputs_dir: outputs
+export_dir: data_export
+public_data_dir: public/data

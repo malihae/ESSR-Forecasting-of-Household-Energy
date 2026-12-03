@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Household energy self-sufficiency: probabilistic forecast</title>
+    <meta
+      name="description"
+      content="A probabilistic forecast of household energy self-sufficiency from Chronos quantile forecasts and a Gaussian-copula Monte Carlo, with a live what-if scenario."
+    />
+    <meta name="theme-color" content="#eef1ea" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2317251f'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23b17a12'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css?v=6" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="masthead">
+        <h1>How much of this household's energy comes from its own roof?</h1>
+        <p class="lede">
+          A probabilistic answer, not a single number. Quantile forecasts for solar generation,
+          electricity and gas are joined by a Gaussian copula into thousands of plausible years; the
+          result is a distribution of the annual energy self-sufficiency ratio.
+        </p>
+        <div class="ledger" id="ledger" aria-label="Dataset and run details"></div>
+      </header>
+
+      <noscript>
+        <div class="fatal">
+          <h2>Charts need JavaScript</h2>
+          <p>
+            The forecast data is in <code>public/data/dashboard.json</code>. The written results are in
+            <code>outputs/</code>.
+          </p>
+        </div>
+      </noscript>
+
+      <main id="main">
+        <section aria-labelledby="year-heading">
+          <div class="section-head">
+            <h2 id="year-heading">The year in one ratio</h2>
+            <p id="gauge-title">Annual self-sufficiency for the test year, with the simulated range.</p>
+          </div>
+
+          <div class="panel hero">
+            <div>
+              <figure class="gauge" id="gauge"></figure>
+              <ul class="legend">
+                <li><span class="swatch band"></span> 10th to 90th percentile</li>
+                <li><span class="swatch"></span> median</li>
+                <li><span class="swatch actual"></span> actual outcome</li>
+                <li><span class="swatch target"></span> target</li>
+              </ul>
+              <div class="energy" id="energy"></div>
+            </div>
+            <aside class="hero-aside">
+              <dl id="hero-stats"></dl>
+            </aside>
+          </div>
+        </section>
+
+        <section aria-labelledby="scenario-heading">
+          <div class="section-head">
+            <h2 id="scenario-heading">Test a scenario</h2>
+            <p>
+              Scale the roof, the demand and the target, then rerun the Monte Carlo. The forecast
+              shapes stay fixed; only their level changes.
+            </p>
+          </div>
+
+          <div class="workspace">
+            <form class="controls" id="scenario-form" novalidate>
+              <div class="field">
+                <label for="household">Household</label>
+                <select id="household" name="household"></select>
+              </div>
+
+              <div class="field" id="run-field">
+                <span class="field-label">Forecast engine</span>
+                <div class="segmented" id="run-options"></div>
+              </div>
+
+              <div class="field">
+                <label for="pv-scale">Roof generation <output id="pv-value" for="pv-scale">100%</output></label>
+                <input id="pv-scale" name="pv" type="range" min="0.5" max="1.5" step="0.05" value="1" />
+              </div>
+
+              <div class="field">
+                <label for="demand-scale">Electricity demand <output id="demand-value" for="demand-scale">100%</output></label>
+                <input id="demand-scale" name="demand" type="range" min="0.5" max="1.5" step="0.05" value="1" />
+              </div>
+
+              <div class="field" id="gas-field">
+                <label for="gas-scale">Gas demand <output id="gas-value" for="gas-scale">100%</output></label>
+                <input id="gas-scale" name="gas" type="range" min="0.5" max="1.5" step="0.05" value="1" />
+              </div>
+
+              <div class="field">
+                <label for="threshold">Target ESSR <output id="threshold-value" for="threshold">50%</output></label>
+                <input id="threshold" name="threshold" type="range" min="0" max="1" step="0.01" value="0.5" />
+              </div>
+
+              <div class="field">
+                <label for="scenarios">Scenarios</label>
+                <select id="scenarios" name="scenarios">
+                  <option value="2000">2,000, fast</option>
+                  <option value="5000" selected>5,000, default</option>
+                  <option value="10000">10,000, stable tails</option>
+                  <option value="20000">20,000, slowest</option>
+                </select>
+              </div>
+
+              <div class="actions">
+                <button type="submit" id="run">Run scenario</button>
+                <button type="button" class="secondary" id="reset">Reset</button>
+              </div>
+              <p class="status" id="status" role="status" aria-live="polite"></p>
+              <div class="alert" id="alert" role="alert" hidden></div>
+              <p class="hint" id="api-hint" hidden>
+                Scenario controls need the API. This copy is showing the saved run; start
+                <code>uvicorn api.index:app</code> or open the deployed site to change the scales.
+              </p>
+            </form>
+
+            <div class="charts">
+              <div class="chart">
+                <div class="chart-head">
+                  <h3>Where the year could land</h3>
+                  <p class="hint" id="hist-hint">Each bar is a share of the simulated years.</p>
+                </div>
+                <div id="histogram"></div>
+              </div>
+
+              <div class="chart">
+                <div class="chart-head">
+                  <h3>Month by month</h3>
+                  <p class="hint">Simulated 10–90% band against the actual test year.</p>
+                </div>
+                <div id="fan"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="evidence-heading">
+          <div class="section-head">
+            <h2 id="evidence-heading">What the validation says</h2>
+            <p>
+              Point accuracy, interval calibration and the distribution of annual ratios across all
+              households. Lower is better except for coverage, which should sit near 80%.
+            </p>
+          </div>
+
+          <div class="evidence">
+            <div class="table-wrap">
+              <table id="validation">
+                <caption id="table-caption">Validation on the held-out year.</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Model</th>
+                    <th scope="col">Variable</th>
+                    <th scope="col">MAE</th>
+                    <th scope="col">RMSE</th>
+                    <th scope="col">MASE</th>
+                    <th scope="col">Coverage 80%</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div>
+              <div class="chart">
+                <div class="chart-head">
+                  <h3>Predicted against actual, by household</h3>
+                </div>
+                <div id="scatter"></div>
+              </div>
+              <dl class="stats" id="stats"></dl>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="method-heading">
+          <div class="section-head">
+            <h2 id="method-heading">How the number is made</h2>
+            <p>
+              The pipeline follows the paper's method: univariate quantile forecasts, a rank-correlation
+              copula, and an annual ratio built from simulated monthly energy.
+            </p>
+          </div>
+
+          <div class="method">
+            <ol class="steps">
+              <li>
+                <b>Forecast.</b> A Chronos model produces 11 quantiles for solar, electricity and gas
+                over each of the 12 test months. The stand-in runs the same interface with a seasonal
+                profile and backtest-calibrated intervals.
+              </li>
+              <li>
+                <b>Correlate.</b> Spearman rank correlation of the three training series gives a 3×3
+                matrix, projected onto the nearest positive-definite matrix before the Cholesky
+                factor.
+              </li>
+              <li>
+                <b>Simulate.</b> Correlated normal draws become uniforms through the normal CDF, then
+                energy values through each month's inverse quantile function.
+              </li>
+              <li>
+                <b>Ratio.</b> Annual PV is divided by annual electricity plus gas for every scenario.
+                The mean, percentiles and the chance of clearing a target come from that distribution.
+              </li>
+            </ol>
+
+            <div>
+              <h3 style="font-size: 14px; margin: 0 0 8px">Reading the result carefully</h3>
+              <ul class="limits">
+                <li>
+                  <b>No gas channel.</b> The public dataset records solar and electricity only, so gas
+                  is zero and the ratio is PV ÷ electricity. The paper's HEMS data has gas.
+                </li>
+                <li>
+                  <b>Shorter history.</b> The public archive spans three years, so training uses 24
+                  months and the test year 12. The paper uses 27.
+                </li>
+                <li>
+                  <b>Proxy data.</b> The paper's dataset is private. This is an open substitute, so the
+                  numbers are not a reproduction of its results.
+                </li>
+                <li>
+                  <b>Model status.</b> Chronos runs zero-shot unless a fine-tuned checkpoint is passed;
+                  the paper's weather and fuel-cell covariates are not included.
+                </li>
+                <li>
+                  <b>Scenario scaling.</b> Sliders multiply the forecast level and keep its shape. They
+                  do not model panel degradation, new appliances or tariff changes.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <div class="footer-grid">
+          <div>
+            <p>
+              Dataset:
+              <a id="dataset-link" href="https://pierreh.eu/downloads/Ausgrid_solar_home_data.zip" rel="noreferrer"
+                >Ausgrid Solar Home Electricity Data</a
+              >, CC BY 3.0 Australia, aggregated from half-hourly readings to monthly MJ.
+            </p>
+            <p>
+              Method notes, deployment steps and limitations ship with the repository:
+              <code>docs/METHODOLOGY.md</code>, <code>docs/DEPLOY.md</code>,
+              <code>docs/REVIEW.md</code>.
+            </p>
+          </div>
+          <div>
+            <p id="footer-run">Run details load with the data.</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script src="app.js?v=6"></script>
+  </body>
+</html>

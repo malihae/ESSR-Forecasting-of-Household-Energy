@@ -1,0 +1,47 @@
+{
+  "name": "Ausgrid Solar Home Electricity Data",
+  "short": "Ausgrid, 39 homes",
+  "url": "D:\\Forecasting of Household Energy Self-Sufficiency Project\\_datawork\\ausgrid.zip",
+  "licence": "Creative Commons Attribution 3.0 Australia",
+  "real": true,
+  "note": "Half-hourly gross solar generation (GG) and general consumption (GC) aggregated to monthly totals and converted from kWh to MJ. Ausgrid has no gas channel, so gas = 0 and ESSR reduces to PV / electricity.",
+  "households": 39,
+  "months": 36,
+  "first_month": "2010-07",
+  "last_month": "2013-06",
+  "units": "MJ/month",
+  "selection": "Evenly spaced through the sorted customer ids with complete monthly coverage",
+  "source_files": [
+    "Solar home 2010-2011.csv",
+    "Solar home 2011-2012.csv",
+    "Solar home 2012-2013.csv"
+  ],
+  "layouts": [
+    {
+      "layout": "wide-half-hourly",
+      "categories": [
+        "CL",
+        "GC",
+        "GG"
+      ]
+    },
+    {
+      "layout": "wide-half-hourly",
+      "categories": [
+        "CL",
+        "GC",
+        "GG"
+      ]
+    },
+    {
+      "layout": "wide-half-hourly",
+      "categories": [
+        "CL",
+        "GC",
+        "GG"
+      ]
+    }
+  ],
+  "mj_per_kwh": 3.6,
+  "generated_at": "2026-12-02T19:28:35+00:00"
+}

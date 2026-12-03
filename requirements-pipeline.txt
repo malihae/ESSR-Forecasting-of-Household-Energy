@@ -1,0 +1,9 @@
+# Adds everything needed to run the pipeline, tests and local server.
+-r requirements.txt
+pandas>=2.0,<4
+scipy>=1.10,<2
+matplotlib>=3.7,<4
+pyyaml>=6,<7
+uvicorn[standard]>=0.27,<1
+httpx>=0.27,<1
+pytest>=8,<9

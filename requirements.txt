@@ -1,0 +1,6 @@
+# Runtime dependencies for the API only.
+# Vercel installs this file for the Python function, so keep it light.
+# The forecasting pipeline needs requirements-pipeline.txt as well.
+numpy>=1.26,<3
+fastapi>=0.110,<1
+pydantic>=2.5,<3
