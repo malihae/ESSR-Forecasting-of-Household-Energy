@@ -160,13 +160,6 @@ data_export/              committed results the API reads
 outputs/                  per-household CSVs and figures
 ```
 
-## Status and limits
-
-Read [docs/REVIEW.md](docs/REVIEW.md) before presenting results. The main
-points: the paper's data is private; gas is missing from the public dataset; the
-training window is 24 months instead of 27; weather and fuel-cell covariates are
-not implemented; model size, steps, learning rate and context length are
-assumptions. Nothing is published from this checkout.
 
 ## Citation and attribution
 
