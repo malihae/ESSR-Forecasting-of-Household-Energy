@@ -170,8 +170,6 @@ assumptions. Nothing is published from this checkout.
 
 ## Citation and attribution
 
-If you use this code, cite the paper:
-
 > Yamasaki, Wu, Nagahara. *Energies* 19(2), 362 (2026).
 > doi:10.3390/en19020362
 
