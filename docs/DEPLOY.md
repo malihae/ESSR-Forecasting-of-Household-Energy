@@ -43,6 +43,10 @@ checkpoints and the Arrow file. Do not commit `_datawork/` or `checkpoints/`.
 
 ## 3. Vercel
 
+The production site is at <https://essr-forecasting.vercel.app>. It was
+deployed from this folder with the Vercel CLI and checked against the endpoints
+listed below.
+
 1. Push the repository to GitHub first.
 2. In Vercel choose **Add New → Project**, import the repository.
 3. Framework preset: **Other**. Leave the build command and output directory
@@ -54,9 +58,13 @@ How the pieces connect:
 
 - `public/` is served as static files at the site root.
 - `api/index.py` exports the FastAPI `app`; Vercel's Python runtime turns it
-  into a function.
-- `vercel.json` sends `/api/*` to that function after the filesystem check, and
-  bundles `src/`, `data_export/`, `config.yaml` and `public/` with it.
+  into a function mounted at `/api`, so `/api/health` reaches FastAPI with that
+  path intact and needs no rewriting.
+- `vercel.json` bundles `src/`, `data_export/`, `public/` and `config.yaml`
+  with the function through a single `includeFiles` glob. It deliberately has
+  no `rewrites`: a rewrite whose destination is `/api/index.py` replaces the
+  request path with the destination, so every endpoint would see
+  `/api/index.py` and return 404 while the UI still rendered.
 - `requirements.txt` is intentionally small (numpy, fastapi, pydantic). The
   pipeline dependencies (pandas, scipy, matplotlib) are not installed on
   Vercel, which keeps the function inside the size limit.
@@ -88,13 +96,25 @@ Or create a token at <https://vercel.com/account/tokens> and run
 `VERCEL_TOKEN=... bash scripts/deploy_vercel.sh`. Never commit the token; the
 script reads it from the environment and does not write it to disk.
 
-### What was verified locally
+### What was verified
 
-The function bundle was reproduced with only `requirements.txt` installed
-(numpy, fastapi, pydantic, plus uvicorn for the test). With pandas and scipy
-absent, `/`, `/data/dashboard.json`, `/api/health` and `/api/whatif` all
-returned 200. That is the dependency set Vercel installs for `api/index.py`.
-The live deployment itself still has to be performed under your account.
+Before deploying, the function bundle was reproduced with only
+`requirements.txt` installed (numpy, fastapi, pydantic, plus uvicorn for the
+test). With pandas and scipy absent, `/`, `/data/dashboard.json`, `/api/health`
+and `/api/whatif` all returned 200. That is the dependency set Vercel installs
+for `api/index.py`.
+
+On the live deployment:
+
+- `/` and the CSS/JS assets return 200; the page loads both engines.
+- `/api/health`, `/api/meta`, `/api/households`, `/api/household/A001` return
+  200 JSON.
+- `POST /api/whatif` returns 200 in about 0.6 s (cold) and 0.16 s warm for
+  5,000 scenarios.
+- Out-of-range scales return 422; unknown households and runs return 404.
+
+The CLI uploads the working folder, so `.vercelignore` keeps the virtualenvs,
+the raw archive and the scratch folders out of the deployment.
 
 ## 4. Add the fine-tuned Chronos run
 
@@ -135,7 +155,8 @@ just the function.
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | `ModuleNotFoundError: src` on Vercel | `includeFiles` did not match | Keep the `functions` block in `vercel.json`; deploy from the root |
-| `/api/*` returns the HTML page | Rewrite missing or function not detected | Check that `api/index.py` exports `app`; redeploy without a cache |
+| Every `/api/*` returns `{"detail":"Not Found"}` | A rewrite sends requests to `/api/index.py` and replaces the path | Remove the rewrite; let Vercel mount the file at `/api` |
+| `/api/*` returns the HTML page | Function not detected | Check that `api/index.py` exports `app`; redeploy without a cache |
 | 503 "inference.json is missing" | Payload not committed | Run the pipeline and commit `data_export/` |
 | Page shows "payload is not here yet" | `public/data/dashboard.json` missing | Re-run the pipeline; it writes both copies |
 | Sliders disabled, "controls are offline" | Static host without the API | Use Vercel or run `uvicorn`; GitHub Pages cannot run Python |

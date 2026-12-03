@@ -32,3 +32,9 @@ _archive/
 
 # Local caches and editor/tool metadata
 .cache/
+
+.vercel
+.env*
+
+# Local tool metadata
+.freebuff/

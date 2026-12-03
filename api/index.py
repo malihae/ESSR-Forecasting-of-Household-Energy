@@ -267,5 +267,8 @@ def api_index() -> dict:
 
 if PUBLIC_DIR.exists():
     # Local development and Docker: the same process serves the dashboard.
-    # On Vercel, static files come from public/ and this mount is bypassed.
+    # On Vercel the static files in public/ are served by the platform, and the
+    # function is only reached through /api/*, so this mount is unused there.
+    # Vercel's built-in function route keeps the request path intact, which is
+    # why the routes below need no prefix rewriting.
     app.mount("/", StaticFiles(directory=str(PUBLIC_DIR), html=True), name="site")

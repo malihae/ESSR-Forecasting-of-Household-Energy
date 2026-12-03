@@ -2,14 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "api/index.py": {
-      "memory": 1024,
       "maxDuration": 30,
-      "includeFiles": ["src/**", "data_export/**", "config.yaml", "public/**"]
+      "includeFiles": "{src/**,data_export/**,public/**,config.yaml,requirements.txt}"
     }
-  },
-  "routes": [
-    { "handle": "filesystem" },
-    { "src": "/api/(.*)", "dest": "/api/index.py" },
-    { "src": "/(.*)", "dest": "/api/index.py" }
-  ]
+  }
 }

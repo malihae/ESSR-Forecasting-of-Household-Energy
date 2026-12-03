@@ -129,13 +129,17 @@ missing payload returns 503 with the command that fixes it.
 
 ## Deploy
 
-The repository is ready for Vercel: `public/` is static, `api/index.py` is a
-FastAPI function, and `vercel.json` routes `/api/*` to it. `requirements.txt`
-holds only numpy, fastapi and pydantic so the function stays small; the pipeline
-dependencies live in `requirements-pipeline.txt`.
+Live site: <https://essr-forecasting.vercel.app> — dashboard, both engines and
+the scenario endpoint, deployed from this folder.
 
-Full steps, verification commands and a troubleshooting table:
-[docs/DEPLOY.md](docs/DEPLOY.md). A Dockerfile is included for non-Vercel hosts.
+`public/` is static, `api/index.py` is a FastAPI function that Vercel mounts at
+`/api`, and `vercel.json` only declares the function's file bundle.
+`requirements.txt` holds numpy, fastapi and pydantic so the function stays
+small; the pipeline dependencies live in `requirements-pipeline.txt`.
+
+Full steps, the verification commands that were run against the live site, and
+a troubleshooting table: [docs/DEPLOY.md](docs/DEPLOY.md). A Dockerfile is
+included for non-Vercel hosts.
 
 ## Layout
 

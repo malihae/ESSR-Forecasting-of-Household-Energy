@@ -1,0 +1,24 @@
+# Everything the deployment does not need. Keeping this explicit stops the CLI
+# from uploading local virtualenvs, raw data and scratch folders.
+.venv/
+.venv-*/
+venv/
+_datawork/
+_archive/
+.cache/
+.pytest_cache/
+.github/
+notebooks/
+tests/
+outputs/
+raw/
+checkpoints/
+configs/
+chronos-forecasting/
+data/arrow/
+__pycache__/
+*.py[cod]
+.env*
+.vercel/
+.git/
+.freebuff/
