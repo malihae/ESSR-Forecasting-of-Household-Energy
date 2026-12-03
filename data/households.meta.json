@@ -1,7 +1,7 @@
 {
   "name": "Ausgrid Solar Home Electricity Data",
   "short": "Ausgrid, 39 homes",
-  "url": "D:\\Forecasting of Household Energy Self-Sufficiency Project\\_datawork\\ausgrid.zip",
+  "url": "https://pierreh.eu/downloads/Ausgrid_solar_home_data.zip",
   "licence": "Creative Commons Attribution 3.0 Australia",
   "real": true,
   "note": "Half-hourly gross solar generation (GG) and general consumption (GC) aggregated to monthly totals and converted from kWh to MJ. Ausgrid has no gas channel, so gas = 0 and ESSR reduces to PV / electricity.",

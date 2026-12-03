@@ -300,7 +300,9 @@ def build(args) -> Path:
     meta = {
         "name": DATASET_NAME,
         "short": f"Ausgrid, {len(picks)} homes",
-        "url": args.url if not (args.zip or args.csv) else str(source),
+        # Only a public link belongs in the payload; a local file path would
+        # leak the machine layout into the exported dashboard data.
+        "url": args.url if not (args.zip or args.csv) else "",
         "licence": LICENCE,
         "real": True,
         "note": (

@@ -118,11 +118,10 @@ function renderLedger() {
     `${monthLabel(dataset.first_month)} – ${monthLabel(dataset.last_month)}`,
     `<b>${info.split.train_months}</b> train + <b>${info.split.horizon}</b> test months`,
     engine,
-    `generated ${new Date(current.generated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`,
   ];
   $("#ledger").innerHTML = items.map((item) => `<span>${item}</span>`).join("");
   const link = $("#dataset-link");
-  if (dataset.url) link.href = dataset.url;
+  if (dataset.url && /^https?:\/\//i.test(dataset.url)) link.href = dataset.url;
   $("#footer-run").textContent =
     `${current.label} · ${current.mode} · ${num(current.summary.n)} households · ` +
     `${info.scenarios.toLocaleString("en-US")} scenarios per household · seed ${info.seed}.`;
